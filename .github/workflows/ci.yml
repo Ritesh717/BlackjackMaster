@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    # --- SHARED PACKAGE ---
+    - name: Install Shared Dependencies
+      working-directory: ./shared
+      run: npm ci
+
+    - name: Build Shared
+      working-directory: ./shared
+      run: npm run build
+
+    - name: Test Shared
+      working-directory: ./shared
+      run: npm test
+
+    # --- BACKEND ---
+    - name: Install Backend Dependencies
+      working-directory: ./backend
+      run: npm ci
+
+    - name: Build Backend
+      working-directory: ./backend
+      run: npm run build
+
+    # --- FRONTEND ---
+    - name: Install Frontend Dependencies
+      working-directory: ./frontend
+      run: npm ci
+
+    - name: Build Frontend
+      working-directory: ./frontend
+      run: npm run build
+
+    - name: Install Playwright Browsers
+      working-directory: ./frontend
+      run: npx playwright install --with-deps
+
+    - name: Run Playwright Tests
+      working-directory: ./frontend
+      run: npx playwright test
